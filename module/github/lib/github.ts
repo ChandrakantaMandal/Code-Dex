@@ -15,7 +15,7 @@ export const getGithubToken = async () => {
   const account = await prisma.account.findFirst({
     where: {
       userId: session.user.id,
-      provider: "github",
+      providerId: "github",
     },
   });
 
