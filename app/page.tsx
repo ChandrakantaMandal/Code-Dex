@@ -1,10 +1,17 @@
+import { Suspense } from "react";
 import { requireAuth } from "@/module/auth/utils/auth-utils";
-import Logout from "@/module/auth/components/logout";
-import Image from "next/image";
-import { Button } from "@/components/ui/button";
 import { redirect } from "next/navigation";
 
-export default async function Home() {
+async function AuthGate() {
   await requireAuth();
-  return redirect("/dashboard");
+  redirect("/dashboard");
+  return null;
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={null}>
+      <AuthGate />
+    </Suspense>
+  );
 }

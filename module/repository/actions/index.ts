@@ -1,15 +1,18 @@
-"use client";
+"use server";
 
-import prisma from "@/lib/db";
+import { inngest } from "@/inngest/client";
 import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import prisma from "@/lib/db";
 import {
   createWebhook,
-  getGithubToken,
-  getRepositories,
+  getRepositories
 } from "@/module/github/lib/github";
-import { url } from "inspector";
-import { inngest } from "@/inngest/client";
+import { headers } from "next/headers";
+
+import {
+  canConnectRepository,
+  incrementRepositoryCount
+} from "@/module/payment/lib/subscription";
 
 export const fetchRepositories = async (
   page: number = 1,
@@ -51,6 +54,11 @@ export const connectRepository = async (
     throw new Error("Unauthorized");
   }
 
+  const canConnect = await canConnectRepository(session.user.id)
+  if(!canConnect){
+    throw new Error("Repository limit reched. Please upgrade to Pro for unlimited repositories.")
+  }
+
   const webhook = await createWebhook(owner, repo);
 
   if (!webhook) {
@@ -64,20 +72,22 @@ export const connectRepository = async (
         url: `https://github.com/${owner}/${repo}`,
       },
     });
-  }
+  
+    await incrementRepositoryCount(session.user.id)
 
   try {
     await inngest.send({
-      name:"repository.connected",
-      data:{
+      name: "repository.connected",
+      data: {
         owner,
         repo,
-        userId:session.user.id,
-      }
-    })
+        userId: session.user.id,
+      },
+    });
   } catch (error) {
-    console.error("Failed to tigger repository indexing",error)
+    console.error("Failed to tigger repository indexing", error);
   }
-
+  }
   return webhook;
+
 };
