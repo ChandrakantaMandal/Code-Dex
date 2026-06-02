@@ -9,6 +9,7 @@ import {
   getRepositories,
 } from "@/module/github/lib/github";
 import { url } from "inspector";
+import { inngest } from "@/inngest/client";
 
 export const fetchRepositories = async (
   page: number = 1,
@@ -63,6 +64,19 @@ export const connectRepository = async (
         url: `https://github.com/${owner}/${repo}`,
       },
     });
+  }
+
+  try {
+    await inngest.send({
+      name:"repository.connected",
+      data:{
+        owner,
+        repo,
+        userId:session.user.id,
+      }
+    })
+  } catch (error) {
+    console.error("Failed to tigger repository indexing",error)
   }
 
   return webhook;
