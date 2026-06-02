@@ -60,7 +60,7 @@ export async function updateUserProfile(data: {
       },
     });
 
-    revalidatePath("/dashboard/setting", "page");
+    revalidatePath("/dashboard/settings", "page");
 
     return {
       success: true,

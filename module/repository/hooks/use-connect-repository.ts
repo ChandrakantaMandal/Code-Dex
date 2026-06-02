@@ -21,7 +21,7 @@ export const useConnectRepository = () => {
     },
     onSuccess: () => {
       toast.success("Repository connected successfully");
-      queryClient.invalidateQueries({ queryKey: ["repository"] });
+      queryClient.invalidateQueries({ queryKey: ["repositories"] });
     },
     onError:(error)=>{
         toast.error("Failed to connect repository")

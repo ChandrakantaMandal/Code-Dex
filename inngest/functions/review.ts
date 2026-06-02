@@ -12,7 +12,7 @@ export const generateReview = inngest.createFunction(
   {
     id: "generate-review",
     concurrency: 5,
-    triggers: [{ name: "pr.review.request", event: "pr.review.request" }],
+    triggers: [{ name: "pr.review.requested", event: "pr.review.requested" }],
   },
   async ({ event, step }) => {
     const { owner, repo, prNumber, userId } = event.data;

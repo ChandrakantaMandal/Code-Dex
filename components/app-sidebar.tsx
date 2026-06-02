@@ -65,12 +65,12 @@ const AppSidebar = () => {
     },
     {
       title: "Subscription",
-      url: "/dashboard/subscription",
+      url: "/dashboard/subscriptions",
       icon: BookOpen,
     },
     {
       title: "Setting",
-      url: "/dashboard/setting",
+      url: "/dashboard/settings",
       icon: Settings,
     },
   ];

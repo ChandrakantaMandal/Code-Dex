@@ -1,4 +1,4 @@
-import React from "react";
+import { Suspense } from "react";
 import {
   SidebarProvider,
   SidebarTrigger,
@@ -10,7 +10,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import AppSidebar from "@/components/app-sidebar";
 import { requireAuth } from "@/module/auth/utils/auth-utils";
 
-const DashboardLayout = async({ children }: { children?: React.ReactNode }) => {
+async function AuthGate({ children }: { children: React.ReactNode }) {
   await requireAuth();
   return (
     <TooltipProvider>
@@ -29,6 +29,12 @@ const DashboardLayout = async({ children }: { children?: React.ReactNode }) => {
       </SidebarProvider>
     </TooltipProvider>
   );
-};
+}
 
-export default DashboardLayout;
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={null}>
+      <AuthGate>{children}</AuthGate>
+    </Suspense>
+  );
+}

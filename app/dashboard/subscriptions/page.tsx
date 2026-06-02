@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,17 +23,17 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-const PLAN_FEATUERS = {
+const PLAN_FEATURES = {
   free: [
-    { name: "Up to 5 repositoty", includes: true },
-    { name: "Up to 5 reviews per repositoty", includes: true },
+    { name: "Up to 5 repositories", includes: true },
+    { name: "Up to 5 reviews per repository", includes: true },
     { name: "Basic code reviews", includes: true },
-    { name: "Community supports", includes: true },
-    { name: "Advance analytics", includes: false },
+    { name: "Community support", includes: true },
+    { name: "Advanced analytics", includes: false },
     { name: "Priority support", includes: false },
   ],
   pro: [
-    { name: "Unlimited repositoty", includes: true },
+    { name: "Unlimited repositories", includes: true },
     { name: "Unlimited reviews", includes: true },
     { name: "Advance code reviews", includes: true },
     { name: "Email supports", includes: true },
@@ -41,7 +42,7 @@ const PLAN_FEATUERS = {
   ],
 };
 
-export default function SubscriptionPage() {
+function SubscriptionContent() {
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const [syncLoading, setSyncLoading] = useState(false);
@@ -68,7 +69,7 @@ export default function SubscriptionPage() {
     }
   }, [success, refetch]);
 
-  if (isLoading) { 
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <Spinner />
@@ -81,12 +82,12 @@ export default function SubscriptionPage() {
       <div className="space-y-6">
         <div>
           <h1>Subscription Plans</h1>
-          <p>Falied to load subscription data</p>
+          <p>Failed to load subscription data</p>
         </div>
         <Alert variant="destructive">
           <AlertTitle>Error</AlertTitle>
           <AlertDescription>
-            Failed to load subscription data .Please try again.
+            Failed to load subscription data. Please try again.
             <Button
               variant="outline"
               size="sm"
@@ -120,7 +121,7 @@ export default function SubscriptionPage() {
   const isPro = currentTier === "PRO";
   const isActive = data.user.subscriptionStatus === "ACTIVE";
 
-  const hadleSync = async () => {
+  const handleSync = async () => {
     try {
       setSyncLoading(true);
       const result = await syncSubscriptionStatus();
@@ -128,10 +129,10 @@ export default function SubscriptionPage() {
         toast.success("Subscription status updated");
         refetch();
       } else {
-        toast.success("Failed to sync Subscription");
+        toast.error("Failed to sync Subscription");
       }
     } catch (error) {
-      toast.success("Failed to sync Subscription");
+      toast.error("Failed to sync Subscription");
     } finally {
       setSyncLoading(false);
     }
@@ -165,7 +166,7 @@ export default function SubscriptionPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-center">
+      <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">
             Subscription Plans
@@ -177,7 +178,7 @@ export default function SubscriptionPage() {
         <Button
           variant="outline"
           size="sm"
-          onClick={hadleSync}
+          onClick={handleSync}
           disabled={syncLoading}
         >
           {syncLoading ? (
@@ -194,8 +195,8 @@ export default function SubscriptionPage() {
           <Check className="h-4 w-4 text-green-600" />
           <AlertTitle>Success</AlertTitle>
           <AlertDescription>
-            Your subcription has been updated successfully. Chages may take a
-            few moment to reflect.
+            Your subscription has been updated successfully. Changes may take a
+            few moments to reflect.
           </AlertDescription>
         </Alert>
       )}
@@ -203,7 +204,7 @@ export default function SubscriptionPage() {
       {data.limits && (
         <Card>
           <CardHeader>
-            <CardTitle>Current Usages</CardTitle>
+            <CardTitle>Current Usage</CardTitle>
             <CardDescription>
               Your current plan limits and usage
             </CardDescription>
@@ -231,14 +232,14 @@ export default function SubscriptionPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium">
-                      Reviews per Repositoy
+                      Reviews per Repository
                     </span>
                     <Badge>{isPro ? "Unlimited" : "5 per repo"}</Badge>
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {isPro
                       ? "No limits on reviews"
-                      : "Free tier allows 5 reviews per repositroy"}
+                      : "Free tier allows 5 reviews per repository"}
                   </p>
                 </div>
               </div>
@@ -253,7 +254,7 @@ export default function SubscriptionPage() {
             <div className="flex items-start justify-between">
               <div>
                 <CardTitle>Pro</CardTitle>
-                <CardDescription>For perfessional devlopers</CardDescription>
+                <CardDescription>For professional developers</CardDescription>
               </div>
               {isPro && <Badge className="ml-2">Current Plan</Badge>}
             </div>
@@ -264,7 +265,7 @@ export default function SubscriptionPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              {PLAN_FEATUERS.pro.map((feature) => (
+              {PLAN_FEATURES.pro.map((feature) => (
                 <div key={feature.name} className="flex items-center gap-2">
                   {feature.includes ? (
                     <Check className="h-4 w-4 text-primary shrink-0" />
@@ -306,7 +307,7 @@ export default function SubscriptionPage() {
               >
                 {checkoutLoading ? (
                   <>
-                    <Loader2 mr-2 h-4 w-4 animate-spin /> Loading Checkout...
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading Checkout...
                   </>
                 ) : (
                   "Upgrade To Pro"
@@ -332,7 +333,7 @@ export default function SubscriptionPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              {PLAN_FEATUERS.free.map((feature) => (
+              {PLAN_FEATURES.free.map((feature) => (
                 <div key={feature.name} className="flex items-center gap-2">
                   {feature.includes ? (
                     <Check className="h-4 w-4 text-primary shrink-0" />
@@ -354,5 +355,17 @@ export default function SubscriptionPage() {
         </Card>
       </div>
     </div>
+  );
+}
+
+export default function SubscriptionPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Spinner />
+      </div>
+    }>
+      <SubscriptionContent />
+    </Suspense>
   );
 }

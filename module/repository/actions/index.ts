@@ -61,19 +61,18 @@ export const connectRepository = async (
 
   const webhook = await createWebhook(owner, repo);
 
-  if (!webhook) {
-    await prisma.repository.create({
-      data: {
-        githubId: BigInt(githubId),
-        name: repo,
-        owner,
-        fullName: `${owner}/${repo}`,
-        userId: session.user.id,
-        url: `https://github.com/${owner}/${repo}`,
-      },
-    });
-  
-    await incrementRepositoryCount(session.user.id)
+  await prisma.repository.create({
+    data: {
+      githubId: BigInt(githubId),
+      name: repo,
+      owner,
+      fullName: `${owner}/${repo}`,
+      userId: session.user.id,
+      url: `https://github.com/${owner}/${repo}`,
+    },
+  });
+
+  await incrementRepositoryCount(session.user.id)
 
   try {
     await inngest.send({
@@ -87,7 +86,7 @@ export const connectRepository = async (
   } catch (error) {
     console.error("Failed to tigger repository indexing", error);
   }
-  }
+
   return webhook;
 
 };
